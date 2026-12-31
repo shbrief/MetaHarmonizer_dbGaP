@@ -930,7 +930,17 @@ class OntoMapEngine:
         """
         Return a dict: original_value -> updated_value
         (short name (code) → full name if exists, otherwise keep original)
+
+        The mapping table is OncoTree codes → tumor names, so it only makes
+        sense for cancer-domain corpora; callers mapping other domains should
+        pass skip_shortname_expansion=True (e.g. clinical queries where "ALT"
+        is a liver enzyme, not Atypical Lipomatous Tumor).
         """
+        if self.other_params.get("skip_shortname_expansion", False):
+            self._logger.info(
+                "Shortname (OncoTree) expansion disabled "
+                "(skip_shortname_expansion=True)")
+            return {q: q.strip() for q in non_exact_list}
         try:
             mapping_df = pd.read_csv(resolve_data_file(ABBR_DICT_REL))
             short_to_name = dict(
